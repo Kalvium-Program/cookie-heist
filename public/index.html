@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cookie Heist</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f6f8fb;color:#1f2937;line-height:1.6}
+main{max-width:620px;margin:0 auto;padding:28px 18px}h1{margin:0 0 4px;font-size:1.6rem}p.sub{margin:0 0 20px;color:#52606d}
+.card{background:#fff;border:1px solid #dce3eb;border-radius:12px;padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;font-size:1.1rem}
+input{width:100%;padding:10px 12px;border:1px solid #b8c4d0;border-radius:8px;font-size:1rem;margin:6px 0 10px}
+button{padding:10px 16px;border:0;border-radius:8px;background:#243447;color:#fff;font-size:1rem;font-weight:600;cursor:pointer}
+button.alt{background:#fff;color:#243447;border:1px solid #243447}
+.state{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;font-weight:600}
+.state.out{background:#fdecec;color:#7f1d1d}.state.in{background:#e8f7ee;color:#14532d}
+.vault{margin-top:12px;padding:14px;border-radius:10px;background:#fff8e1;border:1px dashed #d99a2b;display:none}
+code{background:#eef2f6;padding:1px 6px;border-radius:5px}small{color:#52606d}
+</style></head><body><main>
+<h1>Cookie Heist</h1><p class="sub">A practice site. Nothing here is real. Open DevTools and play.</p>
+<div class="card"><h2>Who are you?</h2><div id="state" class="state out">Checking...</div>
+<div class="vault" id="vault"></div></div>
+<div class="card" id="loginCard"><h2>Log in</h2><label for="name">Type any name</label><input id="name" maxlength="20" autocomplete="off" placeholder="For example Asha"><button id="go">Log in</button> <small id="msg"></small></div>
+<div class="card"><h2>Paste a cookie value</h2><p><small>Used in step 7 of the lesson. Paste the value you copied from DevTools.</small></p><input id="val" autocomplete="off" placeholder="Paste the cookie value here" aria-label="Cookie value"><button class="alt" id="rest">Put it back</button> <small id="rmsg"></small></div>
+<div class="card"><h2>Tools</h2><button class="alt" id="check">Check who I am</button> <button class="alt" id="out">Log out</button>
+<p><small>Tip: open DevTools, go to <b>Application</b> (Storage in Firefox), then <b>Cookies</b>. In Safari it is the <b>Storage</b> tab.</small></p></div>
+</main><script>
+const $=id=>document.getElementById(id);
+async function me(){const r=await fetch('/api/me',{cache:'no-store'});const d=await r.json();
+ if(r.ok){$('state').className='state in';$('state').textContent='Logged in as '+d.name;$('vault').style.display='block';$('vault').textContent=d.room;$('loginCard').style.display='none'}
+ else{$('state').className='state out';$('state').textContent='Logged out. The server does not know you.';$('vault').style.display='none';$('loginCard').style.display='block'}}
+$('go').onclick=async()=>{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('name').value})});const d=await r.json();$('msg').textContent=r.ok?'':d.error.message;me()};
+$('rest').onclick=async()=>{const r=await fetch('/api/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({value:$('val').value})});const d=await r.json();$('rmsg').textContent=r.ok?'Done. Now refresh the page.':d.error.message};
+$('check').onclick=me;
+$('out').onclick=async()=>{await fetch('/api/logout',{method:'POST'});me()};
+me();
+</script></body></html>
